@@ -76,6 +76,7 @@ export interface GameSettings {
   soundEnabled: boolean;
   soundVolume: number;
   showTouchControls: boolean;
+  showFps: boolean;
   controlsLayoutVersion?: number;
   controls: Record<HudControlId, ControlWidgetLayout>;
 }
@@ -461,6 +462,7 @@ export function createDefaultSettings(): GameSettings {
     soundEnabled: true,
     soundVolume: 0.85,
     showTouchControls: true,
+    showFps: false,
     controlsLayoutVersion: 2,
     controls: createDefaultControlLayouts(),
   };
@@ -689,6 +691,7 @@ export function parseGameSettings(raw: string | null): GameSettings {
           : fallback.soundVolume,
       showTouchControls:
         typeof data.showTouchControls === 'boolean' ? data.showTouchControls : fallback.showTouchControls,
+      showFps: typeof data.showFps === 'boolean' ? data.showFps : fallback.showFps,
       controlsLayoutVersion: 2,
       controls: isLegacyUntouchedDefaults
         ? defaults

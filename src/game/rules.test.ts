@@ -1438,11 +1438,13 @@ test('settings and HUD control layouts clamp bounds, persist cleanly, and reset 
   const clamped = clampWidgetLayout({ x: 999, y: -999, scale: 5, opacity: 0.05 });
   assert.deepEqual(clamped, { x: 360, y: -300, scale: 1.6, opacity: 0.35 });
 
+  assert.equal(defaults.showFps, false);
   const modified = {
     ...defaults,
     soundEnabled: false,
     soundVolume: 0.4,
     showTouchControls: false,
+    showFps: true,
     controls: {
       ...defaults.controls,
       hotbar: clampWidgetLayout({ x: 48, y: -64, scale: 1.35, opacity: 0.75 }),
@@ -1454,6 +1456,7 @@ test('settings and HUD control layouts clamp bounds, persist cleanly, and reset 
   assert.equal(parsed.soundEnabled, false);
   assert.equal(parsed.soundVolume, 0.4);
   assert.equal(parsed.showTouchControls, false);
+  assert.equal(parsed.showFps, true);
   assert.deepEqual(parsed.controls.hotbar, { x: 48, y: -64, scale: 1.35, opacity: 0.75 });
   assert.deepEqual(parsed.controls.actionBtn, { x: -120, y: -40, scale: 0.8, opacity: 0.9 });
 

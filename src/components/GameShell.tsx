@@ -376,6 +376,7 @@ function hudChanged(a: HudSnapshot, b: HudSnapshot): boolean {
 export function GameShell() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const pixiRendererRef = useRef<PixiGameRenderer | null>(null);
+  const fpsBadgeRef = useRef<HTMLDivElement | null>(null);
   const canvasRenderScaleRef = useRef<number>(RENDER_SCALE);
   const simRef = useRef<GameSimulation | null>(null);
   const audioRef = useRef<CozyAudioEngine | null>(null);
@@ -1927,6 +1928,9 @@ export function GameShell() {
     let lastAutoSaveSig = '';
     let frozenDrawn = false;
     let smoothedDt = 1 / 60;
+    let fpsFrames = 0;
+    let fpsSampleStart = lastTs;
+    let lastShownFps = -1;
 
     const pixiRenderer = new PixiGameRenderer({
       canvas,
@@ -1999,6 +2003,9 @@ export function GameShell() {
           }
         }
         smoothedDt = 1 / 60;
+        fpsFrames = 0;
+        fpsSampleStart = ts;
+        lastShownFps = -1;
         rafId = requestAnimationFrame(frame);
         return;
       }
@@ -2006,6 +2013,9 @@ export function GameShell() {
 
       if (mode === 'title') {
         smoothedDt = 1 / 60;
+        fpsFrames = 0;
+        fpsSampleStart = ts;
+        lastShownFps = -1;
         if (titleMenuViewRef.current !== 'main') {
           // Submenus cover the canvas; render once if needed then stay idle
           if (!titleFirstDrawn) {
@@ -2217,13 +2227,38 @@ export function GameShell() {
         }
       }
 
-      pixiRenderer.renderFrame(
+      const rendered = pixiRenderer.renderFrame(
         sim,
         mode === 'playing',
         hoverTileRef.current,
         lastPointerIsTouchRef.current,
         activeLoupe,
       );
+      if (settingsRef.current.showFps && mode === 'playing') {
+        if (rendered) {
+          fpsFrames++;
+        }
+        const fpsElapsed = ts - fpsSampleStart;
+        if (fpsElapsed > 1500) {
+          fpsFrames = 0;
+          fpsSampleStart = ts;
+        } else {
+          const sampleWindow = lastShownFps < 0 ? 250 : 500;
+          if (fpsElapsed >= sampleWindow) {
+            const fps = Math.max(1, Math.round((fpsFrames * 1000) / fpsElapsed));
+            if (fpsBadgeRef.current && fps !== lastShownFps) {
+              lastShownFps = fps;
+              fpsBadgeRef.current.textContent = `${fps} FPS`;
+            }
+            fpsFrames = 0;
+            fpsSampleStart = ts;
+          }
+        }
+      } else {
+        fpsFrames = 0;
+        fpsSampleStart = ts;
+        lastShownFps = -1;
+      }
       rafId = requestAnimationFrame(frame);
     };
 
@@ -3003,6 +3038,17 @@ export function GameShell() {
             onActionPointerUp={handleActionPointerUp}
             onActionPointerCancel={handleActionPointerCancel}
           />
+        )}
+
+        {screenState === 'playing' && settings.showFps && (
+          <div
+            ref={fpsBadgeRef}
+            data-testid="fps-counter"
+            aria-hidden="true"
+            className="absolute top-[2px] right-3.5 sm:top-1 sm:right-6 z-20 pointer-events-none select-none font-mono text-[9px] sm:text-[10px] font-semibold tabular-nums leading-none text-[#f4e6c3]/55 drop-shadow-[0_1px_1px_rgba(0,0,0,0.85)]"
+          >
+            -- FPS
+          </div>
         )}
 
         {/* INVENTORY & CRAFTING MODAL */}

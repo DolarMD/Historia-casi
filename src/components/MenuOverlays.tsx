@@ -591,6 +591,26 @@ export function SettingsModal({
               </button>
             </div>
 
+            <label className="flex items-center justify-between gap-3 pt-2 border-t border-[#d8c196] cursor-pointer select-none">
+              <div>
+                <div className="text-sm font-bold">Mostrar FPS</div>
+                <div className="text-[11px] text-[#6b492e]">
+                  Contador discreto en una esquina de la pantalla
+                </div>
+              </div>
+              <input
+                type="checkbox"
+                data-testid="checkbox-settings-fps"
+                checked={settings.showFps}
+                onChange={(e) =>
+                  onUpdateSettings({
+                    ...settings,
+                    showFps: e.target.checked,
+                  })
+                }
+                className="w-4 h-4 accent-[#4d9641] cursor-pointer shrink-0"
+              />
+            </label>
           </div>
 
           {/* Controls Customizer Launch */}
